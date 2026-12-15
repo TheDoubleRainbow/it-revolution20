@@ -26,5 +26,11 @@
     "sass": "^1.25.0",
     "sass-loader": "^8.0.2",
     "vue-template-compiler": "^2.6.11"
+  },
+  "overrides": {
+    "form-data@2": "2.5.7",
+    "websocket-driver@0": "0.8.3",
+    "ejs@2": "3.1.10",
+    "loader-utils@0": "1.4.2"
   }
 }
