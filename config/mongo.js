@@ -4,16 +4,9 @@ const loadModels = require('../app/models')
 
 module.exports = () => {
   const connect = () => {
-    mongoose.Promise = global.Promise
 
     mongoose.connect(
       DB_URL,
-      {
-        keepAlive: true,
-        reconnectTries: Number.MAX_VALUE,
-        useNewUrlParser: true,
-        useUnifiedTopology: true
-      },
       err => {
         let dbStatus = ''
         if (err) {
@@ -31,8 +24,7 @@ module.exports = () => {
         }
       }
     )
-    mongoose.set('useCreateIndex', true)
-    mongoose.set('useFindAndModify', false)
+    mongoose.set('strictQuery', false)
   }
   connect()
 
