@@ -1,4 +1,4 @@
-const withMongoCallback = require('./with-mongo-callback')
+const withCallback = require('./with-callback')
 const {
   buildSuccObject,
   buildErrObject,
@@ -95,7 +95,7 @@ module.exports = {
   async getItems(req, model, query) {
     const options = await listInitOptions(req)
     return new Promise((resolve, reject) => {
-      withMongoCallback(model.paginate(query, options), (err, items) => {
+      withCallback(model.paginate(query, options), (err, items) => {
         if (err) {
           return reject(buildErrObject(422, err.message))
         }
@@ -110,7 +110,7 @@ module.exports = {
    */
   async getItem(id, model) {
     return new Promise((resolve, reject) => {
-      withMongoCallback(model.findById(id), (err, item) => {
+      withCallback(model.findById(id), (err, item) => {
         itemNotFound(err, item, reject, 'NOT_FOUND')
         resolve(item)
       })
@@ -123,7 +123,7 @@ module.exports = {
    */
   async createItem(req, model) {
     return new Promise((resolve, reject) => {
-      withMongoCallback(model.create(req), (err, item) => {
+      withCallback(model.create(req), (err, item) => {
         if (err) {
           reject(buildErrObject(422, err.message))
         }
@@ -139,7 +139,7 @@ module.exports = {
    */
   async updateItem(id, model, req) {
     return new Promise((resolve, reject) => {
-      withMongoCallback(model.findByIdAndUpdate(
+      withCallback(model.findByIdAndUpdate(
         id,
         req,
         {
@@ -161,7 +161,7 @@ module.exports = {
    */
   async deleteItem(id, model) {
     return new Promise((resolve, reject) => {
-      withMongoCallback(model.findByIdAndDelete(id), (err, item) => {
+      withCallback(model.findByIdAndDelete(id), (err, item) => {
         itemNotFound(err, item, reject, 'NOT_FOUND')
         resolve(buildSuccObject('DELETED'))
       })

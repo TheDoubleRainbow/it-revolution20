@@ -1,4 +1,4 @@
-const withMongoCallback = require('../middleware/with-mongo-callback')
+const withCallback = require('../middleware/with-callback')
 
 const model = require('../models/task')
 const utils = require('../middleware/utils')
@@ -16,7 +16,7 @@ const db = require('../middleware/db')
  */
 const getTasksFromDB = async userId => {
   return new Promise((resolve, reject) => {
-    withMongoCallback(model.find({ 'userId': userId }, '-_id -updatedAt -createdAt'), (err, user) => {
+    withCallback(model.find({ 'userId': userId }, '-_id -updatedAt -createdAt'), (err, user) => {
       utils.itemNotFound(err, user, reject, 'NOT_FOUND')
       resolve(user)
     })

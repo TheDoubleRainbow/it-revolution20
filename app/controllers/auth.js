@@ -1,4 +1,4 @@
-const withMongoCallback = require('../middleware/with-mongo-callback')
+const withCallback = require('../middleware/with-callback')
 const jwt = require('jsonwebtoken')
 const User = require('../models/user')
 const UserAccess = require('../models/userAccess')
@@ -74,7 +74,7 @@ const saveUserAccessAndReturnToken = async (req, user) => {
       browser: utils.getBrowserInfo(req),
       country: utils.getCountry(req)
     })
-    withMongoCallback(userAccess.save(), err => {
+    withCallback(userAccess.save(), err => {
       if (err) {
         reject(utils.buildErrObject(422, err.message))
       }
@@ -95,7 +95,7 @@ const saveUserAccessAndReturnToken = async (req, user) => {
 const blockUser = async user => {
   return new Promise((resolve, reject) => {
     user.blockExpires = addHours(new Date(), HOURS_TO_BLOCK)
-    withMongoCallback(user.save(), (err, result) => {
+    withCallback(user.save(), (err, result) => {
       if (err) {
         reject(utils.buildErrObject(422, err.message))
       }
@@ -112,7 +112,7 @@ const blockUser = async user => {
  */
 const saveLoginAttemptsToDB = async user => {
   return new Promise((resolve, reject) => {
-    withMongoCallback(user.save(), (err, result) => {
+    withCallback(user.save(), (err, result) => {
       if (err) {
         reject(utils.buildErrObject(422, err.message))
       }
@@ -139,7 +139,7 @@ const checkLoginAttemptsAndBlockExpires = async user => {
     // Let user try to login again after blockexpires, resets user loginAttempts
     if (blockIsExpired(user)) {
       user.loginAttempts = 0
-      withMongoCallback(user.save(), (err, result) => {
+      withCallback(user.save(), (err, result) => {
         if (err) {
           reject(utils.buildErrObject(422, err.message))
         }
@@ -173,7 +173,7 @@ const userIsBlocked = async user => {
  */
 const findUser = async email => {
   return new Promise((resolve, reject) => {
-    withMongoCallback(User.findOne(
+    withCallback(User.findOne(
       {
         email
       },
@@ -193,7 +193,7 @@ const findUser = async email => {
  */
 const findUserById = async userId => {
   return new Promise((resolve, reject) => {
-    withMongoCallback(User.findById(userId), (err, item) => {
+    withCallback(User.findById(userId), (err, item) => {
       utils.itemNotFound(err, item, reject, 'USER_DOES_NOT_EXIST')
       resolve(item)
     })
@@ -229,7 +229,7 @@ const registerUser = async req => {
       password: req.password,
       verification: randomUUID()
     })
-    withMongoCallback(user.save(), (err, item) => {
+    withCallback(user.save(), (err, item) => {
       if (err) {
         reject(utils.buildErrObject(422, err.message))
       }
@@ -260,7 +260,7 @@ const returnRegisterToken = (item, userInfo) => {
  */
 const verificationExists = async id => {
   return new Promise((resolve, reject) => {
-    withMongoCallback(User.findOne(
+    withCallback(User.findOne(
       {
         verification: id,
         verified: false
@@ -281,7 +281,7 @@ const verificationExists = async id => {
 const verifyUser = async user => {
   return new Promise((resolve, reject) => {
     user.verified = true
-    withMongoCallback(user.save(), (err, item) => {
+    withCallback(user.save(), (err, item) => {
       if (err) {
         reject(utils.buildErrObject(422, err.message))
       }
@@ -304,7 +304,7 @@ const markResetPasswordAsUsed = async (req, forgot) => {
     forgot.ipChanged = utils.getIP(req)
     forgot.browserChanged = utils.getBrowserInfo(req)
     forgot.countryChanged = utils.getCountry(req)
-    withMongoCallback(forgot.save(), (err, item) => {
+    withCallback(forgot.save(), (err, item) => {
       utils.itemNotFound(err, item, reject, 'NOT_FOUND')
       resolve(utils.buildSuccObject('PASSWORD_CHANGED'))
     })
@@ -319,7 +319,7 @@ const markResetPasswordAsUsed = async (req, forgot) => {
 const updatePassword = async (password, user) => {
   return new Promise((resolve, reject) => {
     user.password = password
-    withMongoCallback(user.save(), (err, item) => {
+    withCallback(user.save(), (err, item) => {
       utils.itemNotFound(err, item, reject, 'NOT_FOUND')
       resolve(item)
     })
@@ -332,7 +332,7 @@ const updatePassword = async (password, user) => {
  */
 const findUserToResetPassword = async email => {
   return new Promise((resolve, reject) => {
-    withMongoCallback(User.findOne(
+    withCallback(User.findOne(
       {
         email
       }
@@ -351,7 +351,7 @@ const findUserToResetPassword = async email => {
  */
 const findForgotPassword = async id => {
   return new Promise((resolve, reject) => {
-    withMongoCallback(ForgotPassword.findOne(
+    withCallback(ForgotPassword.findOne(
       {
         verification: id,
         used: false
@@ -378,7 +378,7 @@ const saveForgotPassword = async req => {
       browserRequest: utils.getBrowserInfo(req),
       countryRequest: utils.getCountry(req)
     })
-    withMongoCallback(forgot.save(), (err, item) => {
+    withCallback(forgot.save(), (err, item) => {
       if (err) {
         reject(utils.buildErrObject(422, err.message))
       }
@@ -412,7 +412,7 @@ const forgotPasswordResponse = item => {
  */
 const checkPermissions = async (data, next) => {
   return new Promise((resolve, reject) => {
-    withMongoCallback(User.findById(data.id), (err, result) => {
+    withCallback(User.findById(data.id), (err, result) => {
       utils.itemNotFound(err, result, reject, 'NOT_FOUND')
       if (data.roles.indexOf(result.role) > -1) {
         return resolve(next())
@@ -504,15 +504,13 @@ exports.facebookLogin = async (req, res) => {
  */
 exports.register = async (req, res) => {
   try {
-    // Gets locale from header 'Accept-Language'
-    const locale = req.getLocale()
     req = matchedData(req)
     const doesEmailExists = await emailer.emailExists(req.email)
     if (!doesEmailExists) {
       const item = await registerUser(req)
       const userInfo = setUserInfo(item)
       const response = returnRegisterToken(item, userInfo)
-      // emailer.sendRegistrationEmailMessage(locale, item)
+      // emailer.sendRegistrationEmailMessage(item)
       res.status(201).json(response)
     }
   } catch (error) {
@@ -542,12 +540,10 @@ exports.verify = async (req, res) => {
  */
 exports.forgotPassword = async (req, res) => {
   try {
-    // Gets locale from header 'Accept-Language'
-    const locale = req.getLocale()
     const data = matchedData(req)
     await findUser(data.email)
     const item = await saveForgotPassword(req)
-    emailer.sendResetPasswordEmailMessage(locale, item)
+    emailer.sendResetPasswordEmailMessage(item)
     res.status(200).json(forgotPasswordResponse(item))
   } catch (error) {
     utils.handleError(res, error)

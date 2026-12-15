@@ -1,10 +1,8 @@
-import Vue from 'vue';
-import Vuex from 'vuex';
+import { createStore } from 'vuex';
 import router from '../router/index';
 
-Vue.use(Vuex);
 const url = 'https://doit-timetracker.herokuapp.com/';
-export default new Vuex.Store({
+export default createStore({
   state: {
     profile: {},
     token: '',
@@ -105,7 +103,7 @@ export default new Vuex.Store({
           }
         });
     },
-    addEvent({state}, data) {
+    addEvent({state, dispatch}, data) {
       fetch(`${url}api/profile/tasks`,
         {
           method: 'POST',
@@ -117,7 +115,7 @@ export default new Vuex.Store({
         })
         .then((raw) => (raw.json())).then((res) => {
           if (!res.errors) {
-            this.dispatch('getEvents');
+            dispatch('getEvents');
           }
         });
     },

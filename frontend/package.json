@@ -3,36 +3,24 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "serve": "vue-cli-service serve",
-    "build": "vue-cli-service build",
-    "lint": "vue-cli-service lint"
+    "serve": "vite",
+    "build": "vite build"
   },
   "dependencies": {
-    "apexcharts": "^3.16.1",
-    "buefy": "^0.8.13",
-    "bulma": "^0.8.0",
-    "core-js": "^3.6.4",
-    "vue": "^2.6.11",
-    "vue-apexcharts": "^1.5.2",
-    "vue-router": "^3.1.5",
-    "vuex": "^3.1.2"
+    "apexcharts": "^5.10.0",
+    "buefy": "^3.1.1",
+    "vue": "^3.5.0",
+    "vue-router": "^4.6.0",
+    "vue3-apexcharts": "^1.11.3",
+    "vuex": "^4.1.0"
   },
   "devDependencies": {
-    "@vue/cli-plugin-babel": "~4.2.0",
-    "@vue/cli-plugin-router": "~4.2.0",
-    "@vue/cli-plugin-vuex": "~4.2.0",
-    "@vue/cli-service": "~4.2.0",
-    "babel-eslint": "^10.0.3",
-    "sass": "^1.25.0",
-    "sass-loader": "^8.0.2",
-    "vue-template-compiler": "^2.6.11"
+    "@vitejs/plugin-vue": "6.1.1",
+    "sass": "^1.99.0",
+    "vite": "^8.4.4"
   },
-  "overrides": {
-    "form-data@2": "2.5.7",
-    "websocket-driver@0": "0.8.3",
-    "ejs@2": "3.1.10",
-    "html-webpack-plugin@3": {
-      "loader-utils": "1.4.2"
-    }
+  "type": "module",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
   }
 }
