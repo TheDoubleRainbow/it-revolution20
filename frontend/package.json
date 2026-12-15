@@ -30,7 +30,6 @@
   "overrides": {
     "form-data@2": "2.5.7",
     "websocket-driver@0": "0.8.3",
-    "ejs@2": "3.1.10",
-    "loader-utils@0": "1.4.2"
+    "ejs@2": "3.1.10"
   }
 }
