@@ -72,9 +72,8 @@ app.get('*', function (request, response) {
   // response.sendFile(path.resolve(__dirname, 'index.html'));
   response.sendFile(path.resolve(__dirname, 'frontend/dist/index.html'));
 });
-app.listen(app.get('port'))
-
-// Init MongoDB
-initMongo()
+initMongo().then(() => app.listen(app.get('port'))).catch(() => {
+  process.exitCode = 1
+})
 
 module.exports = app // for testing

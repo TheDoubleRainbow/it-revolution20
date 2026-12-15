@@ -103,13 +103,12 @@ const genSalt = (user, SALT_FACTOR, next) => {
   })
 }
 
-UserSchema.pre('save', function(next) {
-  const that = this
+UserSchema.pre('save', function() {
+  if (!this.isModified('password')) return
   const SALT_FACTOR = 5
-  if (!that.isModified('password')) {
-    return next()
-  }
-  return genSalt(that, SALT_FACTOR, next)
+  return new Promise((resolve, reject) => {
+    genSalt(this, SALT_FACTOR, error => error ? reject(error) : resolve())
+  })
 })
 
 UserSchema.methods.comparePassword = function(passwordAttempt, cb) {

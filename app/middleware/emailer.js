@@ -1,3 +1,4 @@
+const withMongoCallback = require('./with-mongo-callback')
 const nodemailer = require('nodemailer')
 const mg = require('nodemailer-mailgun-transport')
 const i18n = require('i18n')
@@ -67,10 +68,11 @@ module.exports = {
    */
   async emailExists(email) {
     return new Promise((resolve, reject) => {
-      User.findOne(
+      withMongoCallback(User.findOne(
         {
           email
-        },
+        }
+      ),
         (err, item) => {
           itemAlreadyExists(err, item, reject, 'EMAIL_ALREADY_EXISTS')
           resolve(false)
@@ -86,13 +88,14 @@ module.exports = {
    */
   async emailExistsExcludingMyself(id, email) {
     return new Promise((resolve, reject) => {
-      User.findOne(
+      withMongoCallback(User.findOne(
         {
           email,
           _id: {
             $ne: id
           }
-        },
+        }
+      ),
         (err, item) => {
           itemAlreadyExists(err, item, reject, 'EMAIL_ALREADY_EXISTS')
           resolve(false)

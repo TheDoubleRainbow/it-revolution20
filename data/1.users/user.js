@@ -1,5 +1,5 @@
 const faker = require('faker')
-const ObjectID = require('mongodb').ObjectID
+const ObjectID = require('mongoose').Types.ObjectId
 
 module.exports = [
   {

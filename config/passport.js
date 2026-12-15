@@ -1,3 +1,4 @@
+const withMongoCallback = require('../app/middleware/with-mongo-callback')
 const passport = require('passport')
 const User = require('../app/models/user')
 const auth = require('../app/middleware/auth')
@@ -38,7 +39,7 @@ const jwtOptions = {
  * Login with JWT middleware
  */
 const jwtLogin = new JwtStrategy(jwtOptions, (payload, done) => {
-  User.findById(payload.data._id, (err, user) => {
+  withMongoCallback(User.findById(payload.data._id), (err, user) => {
     if (err) {
       return done(err, false)
     }
@@ -54,7 +55,7 @@ passport.use(new GoogleStrategy({
   callbackURL: process.env.GOOGLE_CALLBACL_URL
   },
   function(accessToken, refreshToken, profile, cb) {
-    User.findOne({ googleId: profile.id }, function (err, user) {
+    withMongoCallback(User.findOne({ googleId: profile.id }), function (err, user) {
       if(!user) {
         let user = new User({
           name: profile.displayName,
@@ -76,7 +77,7 @@ passport.use(new FacebookStrategy({
     callbackURL: process.env.FACEBOOK_CALLBACL_URL
   },
   function(accessToken, refreshToken, profile, cb) {
-    User.findOne({ facebookId: profile.id }, function (err, user) {
+    withMongoCallback(User.findOne({ facebookId: profile.id }), function (err, user) {
       if(!user) {
         let user = new User({
           name: profile.displayName,

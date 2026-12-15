@@ -1,3 +1,4 @@
+const withMongoCallback = require('./with-mongo-callback')
 const {
   buildSuccObject,
   buildErrObject,
@@ -94,9 +95,9 @@ module.exports = {
   async getItems(req, model, query) {
     const options = await listInitOptions(req)
     return new Promise((resolve, reject) => {
-      model.paginate(query, options, (err, items) => {
+      withMongoCallback(model.paginate(query, options), (err, items) => {
         if (err) {
-          reject(buildErrObject(422, err.message))
+          return reject(buildErrObject(422, err.message))
         }
         resolve(cleanPaginationID(items))
       })
@@ -109,7 +110,7 @@ module.exports = {
    */
   async getItem(id, model) {
     return new Promise((resolve, reject) => {
-      model.findById(id, (err, item) => {
+      withMongoCallback(model.findById(id), (err, item) => {
         itemNotFound(err, item, reject, 'NOT_FOUND')
         resolve(item)
       })
@@ -122,7 +123,7 @@ module.exports = {
    */
   async createItem(req, model) {
     return new Promise((resolve, reject) => {
-      model.create(req, (err, item) => {
+      withMongoCallback(model.create(req), (err, item) => {
         if (err) {
           reject(buildErrObject(422, err.message))
         }
@@ -138,13 +139,14 @@ module.exports = {
    */
   async updateItem(id, model, req) {
     return new Promise((resolve, reject) => {
-      model.findByIdAndUpdate(
+      withMongoCallback(model.findByIdAndUpdate(
         id,
         req,
         {
           new: true,
           runValidators: true
-        },
+        }
+      ),
         (err, item) => {
           itemNotFound(err, item, reject, 'NOT_FOUND')
           resolve(item)
@@ -159,7 +161,7 @@ module.exports = {
    */
   async deleteItem(id, model) {
     return new Promise((resolve, reject) => {
-      model.findByIdAndRemove(id, (err, item) => {
+      withMongoCallback(model.findByIdAndDelete(id), (err, item) => {
         itemNotFound(err, item, reject, 'NOT_FOUND')
         resolve(buildSuccObject('DELETED'))
       })

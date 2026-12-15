@@ -1,6 +1,11 @@
 const crypto = require('crypto')
-const algorithm = 'aes-256-ecb'
-const secret = process.env.JWT_SECRET
+const algorithm = 'aes-256-gcm'
+
+function tokenKey() {
+  return crypto.createHmac('sha256', process.env.JWT_SECRET)
+    .update('token encryption v1')
+    .digest()
+}
 
 module.exports = {
   /**
@@ -28,10 +33,10 @@ module.exports = {
    * @param {string} text - text to encrypt
    */
   encrypt(text) {
-    const cipher = crypto.createCipher(algorithm, secret)
-    let crypted = cipher.update(text, 'utf8', 'hex')
-    crypted += cipher.final('hex')
-    return crypted
+    const iv = crypto.randomBytes(12)
+    const cipher = crypto.createCipheriv(algorithm, tokenKey(), iv)
+    const encrypted = Buffer.concat([cipher.update(text, 'utf8'), cipher.final()])
+    return Buffer.concat([iv, cipher.getAuthTag(), encrypted]).toString('hex')
   },
 
   /**
@@ -39,13 +44,16 @@ module.exports = {
    * @param {string} text - text to decrypt
    */
   decrypt(text) {
-    const decipher = crypto.createDecipher(algorithm, secret)
+    if (typeof text !== 'string' || text.length <= 56 || !/^(?:[0-9a-f]{2})+$/i.test(text)) {
+      return null
+    }
+    const token = Buffer.from(text, 'hex')
     try {
-      let dec = decipher.update(text, 'hex', 'utf8')
-      dec += decipher.final('utf8')
-      return dec
-    } catch (err) {
-      return err
+      const decipher = crypto.createDecipheriv(algorithm, tokenKey(), token.subarray(0, 12))
+      decipher.setAuthTag(token.subarray(12, 28))
+      return Buffer.concat([decipher.update(token.subarray(28)), decipher.final()]).toString('utf8')
+    } catch (error) {
+      return null
     }
   }
 }

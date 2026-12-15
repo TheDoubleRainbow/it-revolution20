@@ -1,23 +1,22 @@
 require('dotenv-safe').config()
-const { Seeder } = require('mongo-seeding')
-const path = require('path')
-const config = {
-  database: process.env.MONGO_URI,
-  inputPath: path.resolve(__dirname, './data'),
-  dropDatabase: false
-}
-const seeder = new Seeder(config)
-const collections = seeder.readCollectionsFromPath(path.resolve('./data'))
+const { mongo } = require('mongoose')
+const users = require('./data/1.users/user')
+const cities = require('./data/2.cities/city')
 
-const main = async () => {
+async function seed() {
+  const client = new mongo.MongoClient(process.env.MONGO_URI)
   try {
-    await seeder.import(collections)
+    await client.connect()
+    const database = client.db()
+    await database.collection('users').insertMany(users)
+    await database.collection('cities').insertMany(cities)
     console.log('Seed complete!')
-    process.exit(0)
-  } catch (err) {
-    console.log(err)
-    process.exit(0)
+  } finally {
+    await client.close()
   }
 }
 
-main()
+seed().catch(error => {
+  console.error('Seed failed:', error.name)
+  process.exitCode = 1
+})
