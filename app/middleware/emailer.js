@@ -1,6 +1,8 @@
+const withCallback = require('./with-callback')
 const nodemailer = require('nodemailer')
 const mg = require('nodemailer-mailgun-transport')
-const i18n = require('i18n')
+const { format } = require('node:util')
+const { registration, forgotPassword } = require('../../locales/en.json')
 const User = require('../models/user')
 const { itemAlreadyExists } = require('../middleware/utils')
 
@@ -12,7 +14,6 @@ const { itemAlreadyExists } = require('../middleware/utils')
 const sendEmail = async (data, callback) => {
   const auth = {
     auth: {
-      // eslint-disable-next-line camelcase
       api_key: process.env.EMAIL_SMTP_API_MAILGUN,
       domain: process.env.EMAIL_SMTP_DOMAIN_MAILGUN
     }
@@ -67,10 +68,11 @@ module.exports = {
    */
   async emailExists(email) {
     return new Promise((resolve, reject) => {
-      User.findOne(
+      withCallback(User.findOne(
         {
           email
-        },
+        }
+      ),
         (err, item) => {
           itemAlreadyExists(err, item, reject, 'EMAIL_ALREADY_EXISTS')
           resolve(false)
@@ -86,13 +88,14 @@ module.exports = {
    */
   async emailExistsExcludingMyself(id, email) {
     return new Promise((resolve, reject) => {
-      User.findOne(
+      withCallback(User.findOne(
         {
           email,
           _id: {
             $ne: id
           }
-        },
+        }
+      ),
         (err, item) => {
           itemAlreadyExists(err, item, reject, 'EMAIL_ALREADY_EXISTS')
           resolve(false)
@@ -103,14 +106,12 @@ module.exports = {
 
   /**
    * Sends registration email
-   * @param {string} locale - locale
    * @param {Object} user - user object
    */
-  async sendRegistrationEmailMessage(locale, user) {
-    i18n.setLocale(locale)
-    const subject = i18n.__('registration.SUBJECT')
-    const htmlMessage = i18n.__(
-      'registration.MESSAGE',
+  async sendRegistrationEmailMessage(user) {
+    const subject = registration.SUBJECT
+    const htmlMessage = format(
+      registration.MESSAGE,
       user.name,
       process.env.FRONTEND_URL,
       user.verification
@@ -120,14 +121,12 @@ module.exports = {
 
   /**
    * Sends reset password email
-   * @param {string} locale - locale
    * @param {Object} user - user object
    */
-  async sendResetPasswordEmailMessage(locale, user) {
-    i18n.setLocale(locale)
-    const subject = i18n.__('forgotPassword.SUBJECT')
-    const htmlMessage = i18n.__(
-      'forgotPassword.MESSAGE',
+  async sendResetPasswordEmailMessage(user) {
+    const subject = forgotPassword.SUBJECT
+    const htmlMessage = format(
+      forgotPassword.MESSAGE,
       user.email,
       process.env.FRONTEND_URL,
       user.verification

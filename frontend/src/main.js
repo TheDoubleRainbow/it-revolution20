@@ -1,20 +1,14 @@
+import { createApp } from 'vue';
 import Buefy from 'buefy';
-import 'buefy/dist/buefy.css';
-import VueApexCharts from 'vue-apexcharts'
-import Vue from 'vue';
+import 'buefy/dist/css/buefy.css';
+import VueApexCharts from 'vue3-apexcharts';
 import App from './App.vue';
 import router from './router';
 import store from './store';
 
-Vue.use(Buefy);
-Vue.use(VueApexCharts)
-
-Vue.component('apexchart', VueApexCharts)
-
-Vue.config.productionTip = false;
-
-new Vue({
-  router,
-  store,
-  render: (h) => h(App),
-}).$mount('#app');
+createApp(App)
+  .use(Buefy)
+  .use(VueApexCharts)
+  .use(router)
+  .use(store)
+  .mount('#app');

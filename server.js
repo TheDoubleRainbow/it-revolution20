@@ -7,7 +7,6 @@ const helmet = require('helmet')
 const cors = require('cors')
 const passport = require('passport')
 const app = express()
-const i18n = require('i18n')
 const initMongo = require('./config/mongo')
 const path = require('path')
 
@@ -27,10 +26,10 @@ if (process.env.USE_REDIS === 'true') {
   const cache = getExpeditiousCache({
     namespace: 'expresscache',
     defaultTtl: '1 minute',
-    engine: require('expeditious-engine-redis')({
-      host: process.env.REDIS_HOST,
-      port: process.env.REDIS_PORT
-    })
+    shouldCache: req => req.method === 'GET' &&
+      !req.headers.authorization && !req.headers.cookie &&
+      /^(?:\/assets\/|\/favicon\.ico$)/.test(req.path),
+    engine: require('./config/redis-cache')()
   })
   app.use(cache)
 }
@@ -49,15 +48,6 @@ app.use(
   })
 )
 
-// i18n
-i18n.configure({
-  locales: ['en'],
-  directory: `${__dirname}/locales`,
-  defaultLocale: 'en',
-  objectNotation: true
-})
-app.use(i18n.init)
-
 // Init all other stuff
 // app.use(cors())
 app.use(passport.initialize())
@@ -72,9 +62,8 @@ app.get('*', function (request, response) {
   // response.sendFile(path.resolve(__dirname, 'index.html'));
   response.sendFile(path.resolve(__dirname, 'frontend/dist/index.html'));
 });
-app.listen(app.get('port'))
-
-// Init MongoDB
-initMongo()
+initMongo().then(() => app.listen(app.get('port'))).catch(() => {
+  process.exitCode = 1
+})
 
 module.exports = app // for testing
